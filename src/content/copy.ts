@@ -12,8 +12,9 @@ export const copy = {
   eyebrow: 'Design, CGI and branding studio',
   // Figures confirmed by the studio.
   stats: [
+    ['200+', 'Projects delivered for brands'],
+    ['100M+', 'Impressions across social for our clients'],
     ['2018', 'Studio founded'],
-    ['30+', 'Launches and campaigns delivered'],
     ['1', 'Team for brand, CGI and content'],
   ] as [string, string][],
   phones: ['+91 82260 09009', '+91 69094 52960'],
