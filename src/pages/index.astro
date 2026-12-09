@@ -1,0 +1,241 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/global.css';
+import { copy } from '../content/copy';
+import { bySlug, projectUrl, items, img, imageFor } from '../content/projects';
+
+const fallbackHero = items.slice(0, 9);
+// *phrase* in the copy becomes the highlighted style
+const hl = (s: string) => s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+const plain = (s: string) => s.replace(/\*/g, '');
+const quotes = copy.testimonials.filter((t) => t.quote && t.name);
+const title = 'Artholf Studios — Brand, CGI and content from one studio';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={copy.sub} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={copy.sub} />
+    <meta property="og:image" content={new URL("/orbit/higgs-a.webp", Astro.site).href} />
+    <link rel="canonical" href={Astro.site?.href} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preload" href="/fonts/coolvetica.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <canvas id="orbit" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor-label" aria-hidden="true"><b></b><span></span></div>
+
+    <header class="nav">
+      <a class="nav-logo" href="#top" aria-label="Artholf Studios"><img src="/logo.png" alt="Artholf Studios" width="600" height="216" /></a>
+      <span class="nav-tag">Design studio<br />and research</span>
+      <a class="nav-cta" href={copy.calendlyUrl} data-book target="_blank" rel="noopener">{copy.ctaShort}</a>
+    </header>
+
+    <main id="top">
+      <!-- 1. Opening -->
+      <section class="hero" data-formation="drift">
+        <div class="hero-fallback" aria-hidden="true">
+          {fallbackHero.map((it, i) => <img src={it.img} alt="" style={`--i:${i}`} loading="eager" />)}
+        </div>
+        <div class="hero-inner">
+          <span class="label eyebrow" data-reveal>{copy.eyebrow}</span>
+          <h1 class="display hero-title" data-type data-rotate={JSON.stringify(copy.rotate)} aria-label={copy.headlines[0]}>
+            {copy.headlineLines.map((l) => <span class="tl">{l}</span>)}
+          </h1>
+          <div class="hero-side" data-reveal>
+            <p class="lede">{copy.sub}</p>
+            <div class="cta-stack">
+              <a class="btn" href={copy.calendlyUrl} data-book target="_blank" rel="noopener">
+                <span>{copy.cta}</span><i aria-hidden="true">→</i>
+              </a>
+              <span class="cta-note">{copy.ctaNote}</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-clients" data-reveal>
+          <span class="label">Work made for</span>
+          <div class="marquee">
+            <ul>{copy.clients.map((c) => <li>{c}</li>)}</ul>
+            <ul aria-hidden="true">{copy.clients.map((c) => <li>{c}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Pain points -->
+      <section class="pains" aria-label="The problem">
+        <div class="beat pains-q" data-formation="scatter">
+          {copy.pains.map((p, i) => (
+            <p class="display pain" data-reveal><span class="q" data-words set:html={hl(p)} /></p>
+          ))}
+        </div>
+        <div class="beat pains-a" data-formation="rails">
+          <h2 class="display answer" data-reveal data-type>
+            {copy.painAnswer.lines.map((l) => <span set:html={hl(l)} />)}
+          </h2>
+          <p class="lede center" data-reveal>{copy.painAnswer.body}</p>
+          <dl class="stats" data-reveal>
+            {copy.stats.map(([n, l], i) => (<div style={`--i:${i}`}><dt class="display" data-count>{n}</dt><dd data-scramble>{l}</dd></div>))}
+          </dl>
+          <a class="btn" href={copy.calendlyUrl} data-book target="_blank" rel="noopener" data-reveal>
+            <span>{copy.cta}</span><i aria-hidden="true">→</i>
+          </a>
+        </div>
+      </section>
+
+      <!-- 3. Services -->
+      <section class="services" aria-label={copy.servicesIntro}>
+        {copy.pillars.map((p, i) => (
+          <article class="beat pillar" data-formation="pillar" data-pillar={p.key}>
+            <div class="pillar-text">
+              <span class="label" data-reveal>{copy.servicesIntro}</span>
+              <h2 class="display pillar-title" data-reveal data-type>{p.title}</h2>
+              <ul class="tags" data-reveal>{p.includes.map((t) => <li>{t}</li>)}</ul>
+              <p class="body" data-reveal>{p.body}</p>
+              <ul class="proof" data-reveal>
+                {p.proof.map((slug) => {
+                  const pr = bySlug(slug);
+                  return (
+                    <li>
+                      <a href={projectUrl(slug)} target="_blank" rel="noopener">
+                        <b>{pr.name}</b><span>{pr.kind}</span><i aria-hidden="true">↗</i>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              <a class="text-cta" href={copy.calendlyUrl} data-book target="_blank" rel="noopener" data-reveal>
+                Book a call about {p.title.replace(/^cgi/i, 'CGI').replace(/^(?!CGI)./, (c) => c.toLowerCase())}<i aria-hidden="true">→</i>
+              </a>
+            </div>
+            <div class="pillar-fallback" aria-hidden="true">
+              {p.proof.slice(0, 3).map((slug) => <img src={imageFor(slug)} alt="" loading="lazy" />)}
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <!-- 4. Process -->
+      <section class="beat process" data-formation="anchors">
+        <span class="label" data-reveal>{copy.processTitle}</span>
+        <div class="process-track">
+          <div class="process-line" aria-hidden="true"><i></i></div>
+          <ol>
+            {copy.process.map((s, i) => (
+              <li data-reveal style={`--d:${i}`}>
+                <div class="anchor" data-anchor={copy.processImages[i]}>
+                  <img src={img(copy.processImages[i])} alt="" loading="lazy" />
+                </div>
+                <span class="num">0{i + 1}</span>
+                <h3 class="display">{s.title}</h3>
+                <p class="body">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <a class="text-cta" href={copy.calendlyUrl} data-book target="_blank" rel="noopener" data-reveal>
+          {copy.processCta}<i aria-hidden="true">→</i>
+        </a>
+      </section>
+
+      <!-- 5. Benefits -->
+      <section class="beat benefits" data-formation="ring">
+        <span class="label" data-reveal>{copy.benefitsTitle}</span>
+        <ul>
+          {copy.benefits.map((b, i) => (
+            <li class="display" data-reveal style={`--d:${i}`}>{b}</li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 6. Time zones -->
+      <section class="beat zones" data-formation="globe">
+        <div class="zones-text">
+          <span class="label" data-reveal>Remote by design</span>
+          <h2 class="display" data-reveal data-type>{copy.timezones.title}</h2>
+          <p class="body" data-reveal>{copy.timezones.body}</p>
+          <dl data-reveal>
+            {copy.timezones.points.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+          </dl>
+          <a class="text-cta" href={copy.calendlyUrl} data-book target="_blank" rel="noopener" data-reveal>
+            Find a time in your time zone<i aria-hidden="true">→</i>
+          </a>
+        </div>
+      </section>
+
+      <!-- 7. Testimonials: only shown once real quotes are in copy.ts -->
+      {quotes.length > 0 && (
+      <section class="beat quotes" data-formation="anchors">
+        <span class="label" data-reveal>{copy.testimonialsTitle}</span>
+        <div class="quotes-grid">
+          {quotes.map((t, i) => (
+            <figure data-reveal style={`--d:${i}`}>
+              <div class="anchor" data-anchor={t.image}><img src={img(t.image)} alt="" loading="lazy" /></div>
+              <span class="num">{t.theme}</span>
+              <blockquote class="display">“{t.quote}”</blockquote>
+              <figcaption><b>{t.name}</b>{t.role}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      )}
+
+      <!-- 8. FAQ -->
+      <section class="beat faq" data-formation="dust">
+        <h2 class="display" data-reveal data-type>{copy.faqTitle}</h2>
+        <div class="faq-list">
+          {copy.faq.map((f, i) => (
+            <details data-reveal open={i === 0}>
+              <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
+              <p class="body">{f.a}</p>
+            </details>
+          ))}
+          <a class="text-cta" href={copy.calendlyUrl} data-book target="_blank" rel="noopener" data-reveal>
+            {copy.faqCta}<i aria-hidden="true">→</i>
+          </a>
+        </div>
+      </section>
+
+      <!-- 9. Close -->
+      <section class="beat close" id="book" data-formation="gather">
+        <div class="anchor close-anchor" data-anchor="kilo-a"><img src={img('kilo-a')} alt="" loading="lazy" /></div>
+        <h2 class="display close-title" data-reveal data-type>
+          {copy.close.lines.map((l) => <span set:html={hl(l)} />)}
+        </h2>
+        <p class="lede center" data-reveal>{copy.close.body}</p>
+        <ol class="agenda" data-reveal>
+          {copy.close.agenda.map((a, i) => <li><span class="num">0{i + 1}</span>{a}</li>)}
+        </ol>
+        <div class="booking" data-calendly={copy.calendlyUrl} data-reveal>
+          <a class="btn btn-big" href={copy.calendlyUrl} data-book target="_blank" rel="noopener">
+            <span>{copy.cta}</span><i aria-hidden="true">→</i>
+          </a>
+          <span class="cta-note">{copy.ctaNote}</span>
+        </div>
+        <p class="alt" data-reveal>{copy.close.alt} <a href={`mailto:${copy.email}`}>{copy.email}</a></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>© {new Date().getFullYear()} Artholf Studios</span>
+      <a href={`mailto:${copy.email}`}>{copy.email}</a>
+      {copy.phones.map((p) => <a href={`tel:${p.replace(/\s/g, '')}`}>{p}</a>)}
+      {copy.social.map(([n, u]) => <a href={u} target="_blank" rel="noopener">{n}</a>)}
+    </footer>
+
+    <a class="sticky-cta" href={copy.calendlyUrl} data-book target="_blank" rel="noopener">
+      <span>{copy.cta}</span><i aria-hidden="true">→</i>
+    </a>
+
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>
