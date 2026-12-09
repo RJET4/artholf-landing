@@ -197,11 +197,19 @@ html.js .pain[data-reveal] { opacity: 1; transform: none; }
 html.orbit-on .hero-fallback { display: none; }
 .hero-fallback img {
   position: absolute; border-radius: 50%; object-fit: cover; aspect-ratio: 1;
-  width: calc(14vmax + (var(--i) * 7 % 5) * 2.4vmax);
-  left: calc(mod(var(--i) * 37, 92) * 1%);
-  top: calc(mod(var(--i) * 53, 70) * 1% - 4%);
-  opacity: calc(0.45 + mod(var(--i) * 3, 5) * 0.12);
+  /* size and position are set inline, so this works in every browser */
+  animation: float 9s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -1.3s);
 }
+/* when 3D isn't available the circles still drift */
+@keyframes float {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2.5vw, -3vh, 0) scale(1.04); }
+  100% { transform: translate3d(-2vw, 2.5vh, 0) scale(0.97); }
+}
+.pillar-fallback img { animation: float 10s ease-in-out infinite alternate; }
+.pillar-fallback img:nth-child(2) { animation-delay: -3s; }
+.pillar-fallback img:nth-child(3) { animation-delay: -6s; }
 
 /* ---------- 2. pains ---------- */
 .pains-q { padding: 12vh var(--pad) 0; }
@@ -381,6 +389,7 @@ html.orbit-on .anchor img { opacity: 0; }
   .marquee ul { animation: none; }
   .caret { display: none; }
   .btn i, .proof a, .proof i { transition: none; }
+  .hero-fallback img, .pillar-fallback img { animation-duration: 22s; }
 }
 
 /* header stays readable over anything that scrolls under it */

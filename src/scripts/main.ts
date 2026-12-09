@@ -210,13 +210,14 @@ function webglOk() {
 const canvas = document.getElementById('orbit') as HTMLCanvasElement | null;
 let orbit: Orbit | null = null;
 
-if (canvas && !reduced && webglOk()) {
+// With 'Reduce Motion' on, the circles still move, just slower and calmer.
+if (canvas && webglOk()) {
   try {
     // the 3D code is loaded separately so text and the booking button work first
     const { Orbit } = await import('../orbit/Orbit');
     // phones get the first circle of every project only
     const list = small ? items.slice(0, 26) : items;
-    orbit = new Orbit(canvas, list, { dpr: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2), maxVideos: small ? 3 : 12 });
+    orbit = new Orbit(canvas, list, { dpr: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2), maxVideos: small ? 3 : 12, speed: reduced ? 0.4 : 1 });
     root.classList.add('orbit-on');
   } catch (err) {
     console.warn('Orbit disabled:', err);

@@ -5,7 +5,7 @@ import '../styles/global.css';
 import { copy } from '../content/copy';
 import { bySlug, projectUrl, items, img, imageFor } from '../content/projects';
 
-const fallbackHero = items.slice(0, 9);
+const fallbackHero = items.slice(0, 12);
 // *phrase* in the copy becomes the highlighted style
 const hl = (s: string) => s.replace(/\*(.+?)\*/g, '<em>$1</em>');
 const plain = (s: string) => s.replace(/\*/g, '');
@@ -43,7 +43,7 @@ const title = 'Artholf Studios — Brand, CGI and content from one studio';
       <!-- 1. Opening -->
       <section class="hero" data-formation="drift">
         <div class="hero-fallback" aria-hidden="true">
-          {fallbackHero.map((it, i) => <img src={it.img} alt="" style={`--i:${i}`} loading="eager" />)}
+          {fallbackHero.map((it, i) => <img src={it.img} alt="" loading="eager" style={`--i:${i};width:calc(14vmax + ${(i * 7) % 5 * 2.4}vmax);left:${(i * 37) % 92}%;top:${(i * 53) % 70 - 4}%;opacity:${0.45 + ((i * 3) % 5) * 0.12}`} />)}
         </div>
         <div class="hero-inner">
           <span class="label eyebrow" data-reveal>{copy.eyebrow}</span>

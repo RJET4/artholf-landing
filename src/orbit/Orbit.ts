@@ -50,8 +50,11 @@ export class Orbit {
   private scrollVel = 0;
   private last = 0;
   private videos: HTMLVideoElement[] = [];
+  // 1 = normal; lower values slow the drift and spin (used for 'Reduce Motion')
+  private speed = 1;
 
-  constructor(private canvas: HTMLCanvasElement, items: Item[], opts: { dpr: number; maxVideos: number }) {
+  constructor(private canvas: HTMLCanvasElement, items: Item[], opts: { dpr: number; maxVideos: number; speed?: number }) {
+    this.speed = opts.speed ?? 1;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(opts.dpr);
     this.renderer.setClearColor(0x000000, 0);
@@ -158,8 +161,9 @@ export class Orbit {
     let best: Node | null = null;
     let bestZ = -1e9;
 
+    const st = time * this.speed;
     for (const n of this.nodes) {
-      const T = formation(this.name, n.meta, vp, time, this.ctx);
+      const T = formation(this.name, n.meta, vp, st, this.ctx);
       let tx = T.x, ty = T.y, ts = T.s;
       let ex = 0, ey = 0, es = 0;
       if (T.el) {
@@ -171,8 +175,8 @@ export class Orbit {
         n.attach = Math.min(1, n.attach + dt * 1.3);
       } else {
         n.attach = Math.max(0, n.attach - dt * 3);
-        tx += Math.sin(time * 0.31 + n.seed * 40) * T.wob;
-        ty += Math.cos(time * 0.27 + n.seed * 70) * T.wob;
+        tx += Math.sin(st * 0.42 + n.seed * 40) * T.wob;
+        ty += Math.cos(st * 0.36 + n.seed * 70) * T.wob;
       }
 
       const k = 1 - Math.exp(-dt * n.rate * (T.el ? 2.2 : 1));

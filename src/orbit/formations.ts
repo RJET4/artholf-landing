@@ -41,7 +41,7 @@ export function formation(name: FormationName, m: Meta, vp: VP, t: number, ctx: 
       return {
         // kept in the upper part of the screen so the small text at the bottom stays clear
         x: bx * W * (portrait ? 1.5 : 1.18), y: portrait ? by * H * 0.8 + H * 0.36 : (by * 0.74 + 0.36) * H,
-        z: -7 + bz * 8, s: (1.0 + rnd(m.i, 2) * 1.35) * k, o: 1, wob: 0.2, hot: true,
+        z: -7 + bz * 8, s: (1.0 + rnd(m.i, 2) * 1.35) * k, o: 1, wob: 0.42, hot: true,
       };
 
     case 'scatter': {
