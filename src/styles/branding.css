@@ -65,7 +65,6 @@ html.lenis, html.lenis body { height: auto; }
 .sl, .sl-mask { display: block; }
 .sl-mask { padding: 0.14em 0.16em 0.18em 0.04em; margin: -0.14em -0.16em -0.18em -0.04em; }
 .sw { display: inline-block; }
-.sc { display: inline-block; will-change: transform; }
 html.js [data-split="load"]:not(.is-split) { opacity: 0; }
 
 /* Links: letters roll up to a copy of themselves */
@@ -130,7 +129,8 @@ html.wipe-in .wipe { transform: scaleY(1); }
 }
 
 /* ---------- hero ---------- */
-.hero { position: relative; height: 100svh; min-height: 600px; overflow: hidden; }
+.lead { position: relative; }
+.hero { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: hidden; }
 .ring-stage {
   position: absolute; inset: 0 0 24% 0; display: grid; place-items: center;
   perspective: 1600px; perspective-origin: 50% 40%;
@@ -161,21 +161,22 @@ html.js .ring-card { opacity: 0; }
 @keyframes drip { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
 
 /* ---------- work: stacked full-screen brands ---------- */
-.stack { position: relative; }
+.stack { position: relative; z-index: 1; }
+/* One extra screen so the last brand holds still while the reel slides over it */
+.stack-tail { height: 100svh; }
 .panel {
   position: sticky; top: 0; height: 100svh; overflow: hidden;
   background: var(--pbg); color: var(--pink);
   border-radius: 20px 20px 0 0;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
-.panel:first-child { border-radius: 0; box-shadow: none; }
 .panel-in {
-  position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(16px, 2.4vh, 30px);
-  height: 100%; padding: 84px var(--pad) clamp(22px, 3.4vh, 44px);
+  position: relative; display: grid; grid-template-rows: auto auto minmax(0, 1fr); row-gap: clamp(10px, 1.8vh, 22px);
+  height: 100%; padding: clamp(76px, 11vh, 96px) var(--pad) clamp(26px, 4.4vh, 56px);
   transform-origin: 50% 0%;
 }
 .panel-top { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
-.panel-img { position: relative; margin: 0; min-height: 0; }
+.panel-img { position: relative; margin: clamp(8px, 1.6vh, 20px) 0 0; min-height: 0; }
 .panel-img img {
   position: absolute; inset: 0; margin: auto;
   max-width: 100%; max-height: 100%; width: auto; height: auto;
@@ -184,14 +185,17 @@ html.js .ring-card { opacity: 0; }
 }
 .panel-name {
   --len: 14;
-  font-size: min(9.6vw, calc(150vw / var(--len)), 200px); line-height: 0.82; white-space: nowrap;
+  font-size: min(8.4vw, calc(140vw / var(--len)), 168px); line-height: 0.84; white-space: nowrap;
+  padding-top: 0.06em; will-change: transform;
 }
-.panel-name > span { display: block; }
 .panel-dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
 @media (hover: hover) { .panel-in:hover .panel-img img { transform: scale(1.025); } }
 
 /* ---------- reel ---------- */
-.reel { position: relative; }
+.reel {
+  position: relative; z-index: 2; margin-top: -100svh;
+  background: var(--bg); border-radius: 20px 20px 0 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
 .reel-pin {
   position: relative; height: 100svh; overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
@@ -363,10 +367,14 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   .ring-stage { inset: 0 0 32% 0; }
   .hero-title { font-size: 15.5vw; }
   .scroll-hint { display: none; }
-  .panel-in { padding-top: 72px; }
-  .panel-name { white-space: normal; font-size: min(13vw, calc(200vw / var(--len))); }
+  /* On a tall phone screen the name and cover travel together, sitting just above centre */
+  .panel-in { padding-top: 72px; grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1.25fr); row-gap: 0; }
+  .panel-top { grid-row: 1; }
+  .panel-name { grid-row: 3; white-space: normal; font-size: min(13vw, calc(200vw / var(--len))); }
+  .panel-img { grid-row: 4; aspect-ratio: var(--ar); width: 100%; max-height: 52svh; margin-top: 20px; }
+  .reel-pin { justify-content: center; gap: clamp(36px, 7vh, 64px); }
   .reel-track { padding-left: var(--pad); }
-  .reel-img { height: 30vh; }
+  .reel-img { height: min(34svh, 62vw); }
   .evo { padding-block: 12vh 10vh; }
   .crafts { padding-block: 8vh; }
   .craft { font-size: 13vw; }

@@ -6,6 +6,8 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
+// Phones resize the viewport as the address bar hides; don't re-measure for that, it causes jumps.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,7 +21,7 @@ const arrive = root.classList.contains('wipe-in') ? 0.5 : root.classList.contain
 const morph = 'CSSViewTransitionRule' in window && !reduced;
 
 /* ---------- smooth scroll ---------- */
-const lenis = new Lenis({ lerp: reduced ? 1 : 0.09, anchors: true });
+const lenis = new Lenis({ lerp: reduced ? 1 : 0.1, anchors: true });
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((t) => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
@@ -107,18 +109,20 @@ if (cur && fine) {
   });
 }
 
-/* ---------- headlines: letters rise from behind each line (GSAP SplitText) ---------- */
+/* ---------- headlines: words rise from behind each line (GSAP SplitText) ----------
+   Whole words move, never single letters, so the font's own letter spacing stays intact. */
 $$('[data-split]').forEach((el) => {
   const onLoad = el.dataset.split === 'load';
   SplitText.create(el, {
-    type: 'lines,words,chars', mask: 'lines', linesClass: 'sl', wordsClass: 'sw', charsClass: 'sc', tag: 'span', autoSplit: true,
+    type: 'lines,words', mask: 'lines', linesClass: 'sl', wordsClass: 'sw', tag: 'span', autoSplit: true,
     onSplit: (self) => {
       el.classList.add('is-split');
       if (reduced) return;
-      return gsap.from(self.chars, {
-        yPercent: 130, duration: onLoad ? 1.5 : 1.25, ease: 'expo.out',
-        stagger: { each: onLoad ? 0.032 : 0.02 }, delay: onLoad ? arrive + 0.1 : 0,
-        scrollTrigger: onLoad ? undefined : { trigger: el, start: 'top 88%', once: true },
+      return gsap.from(self.words, {
+        yPercent: 120, duration: onLoad ? 1.5 : 1.1, ease: 'expo.out',
+        stagger: onLoad ? 0.09 : 0.07, delay: onLoad ? arrive + 0.1 : 0,
+        // Starts as the line enters the screen, so it has finished by the time you read it.
+        scrollTrigger: onLoad ? undefined : { trigger: el, start: 'top bottom', once: true },
       });
     },
   });
@@ -170,9 +174,10 @@ const ring = $('[data-ring]');
 const hero = $('[data-hero]');
 if (hero) {
   gsap.from('.hero-eyebrow, .scroll-hint', { opacity: 0, y: 10, duration: 1.2, ease: 'power3.out', delay: arrive + 0.9 });
+  // The hero is sticky, so its scroll ranges are plain numbers: 0 to one screen.
   gsap.to('.hero-copy', {
-    yPercent: -12, opacity: 0, ease: 'none',
-    scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 25%', scrub: true },
+    yPercent: -10, opacity: 0, ease: 'none',
+    scrollTrigger: { start: 0, end: () => hero.offsetHeight * 0.75, scrub: true, invalidateOnRefresh: true },
   });
 }
 if (ring && hero) {
@@ -187,8 +192,12 @@ if (ring && hero) {
     placedR = st.r;
   };
   const op = new Array(n).fill(-1);
+  // Once the first brand covers the hero, stop drawing it altogether.
   let visible = true;
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(hero);
+  ScrollTrigger.create({
+    start: 0, end: () => hero.offsetHeight, invalidateOnRefresh: true,
+    onToggle: (s) => { visible = s.isActive; hero.style.visibility = s.isActive ? '' : 'hidden'; },
+  });
   gsap.ticker.add((_t, dt) => {
     if (!visible) return;
     const k = Math.min(dt / 16.67, 3);
@@ -217,12 +226,12 @@ if (ring && hero) {
     stage.addEventListener('pointerleave', () => gsap.to(st, { slow: 1, duration: 1.2, ease: 'power2.inOut' }));
   }
   gsap.to(stage, {
-    yPercent: -8, scale: 0.92, opacity: 0.25, ease: 'none',
-    scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+    yPercent: -6, scale: 0.9, opacity: 0.2, ease: 'none',
+    scrollTrigger: { start: 0, end: () => hero.offsetHeight, scrub: true, invalidateOnRefresh: true },
   });
 }
 if (hero) ScrollTrigger.create({
-  trigger: hero, start: 'top 44px', end: 'bottom 44px',
+  start: 0, end: () => hero.offsetHeight - 44, invalidateOnRefresh: true,
   onToggle: (s) => s.isActive && setNav(hero.dataset.navInk, hero.dataset.navBg),
 });
 
@@ -235,44 +244,66 @@ if (stack) {
   panels.forEach((p, i) => {
     const inner = $('.panel-in', p)!;
     const img = $('.panel-img', p)!;
-    // The brand name rises letter by letter when the card arrives, and sinks if you scroll back.
-    let nameAnim: gsap.core.Tween | undefined;
-    const name = $('[data-panel-name]', p);
-    if (name) SplitText.create(name, {
-      type: 'lines,words,chars', mask: 'lines', linesClass: 'sl', wordsClass: 'sw', charsClass: 'sc', tag: 'span', autoSplit: true,
-      onSplit: (self) => {
-        if (reduced) return;
-        nameAnim = gsap.fromTo(self.chars, { yPercent: 130 }, {
-          yPercent: 0, duration: 1.15, ease: 'expo.out', stagger: 0.026, paused: !p.classList.contains('is-in'),
-        });
-        return nameAnim;
-      },
-    });
-    // The next brand slides over: this one settles back and dims.
-    if (i < panels.length - 1) {
+    const name = $('.panel-name', p)!;
+    // The next brand (or, after the last one, the reel) slides over: this one settles back and dims.
+    {
       gsap.timeline({
         scrollTrigger: { trigger: stack, start: () => at(i)() + ' top', end: () => at(i + 1)() + ' top', scrub: true, invalidateOnRefresh: true },
       })
         .to(inner, { scale: 0.92, yPercent: -3, ease: 'none' }, 0)
         .to($('.panel-dim', p), { opacity: 0.6, ease: 'none' }, 0);
     }
-    // While this one slides in, its page rises a little slower than the card.
-    gsap.fromTo(img, { yPercent: 14 }, {
-      yPercent: 0, ease: 'none',
+    // While this one slides in, its name and page trail a little behind the card: depth, no clipping.
+    gsap.timeline({
       scrollTrigger: { trigger: stack, start: () => at(i - 1)() + ' top', end: () => at(i)() + ' top', scrub: true, invalidateOnRefresh: true },
-    });
-    // The name rises once the card is mostly in.
-    ScrollTrigger.create({
-      trigger: stack, start: () => at(i - 0.35)() + ' top', invalidateOnRefresh: true,
-      onEnter: () => { p.classList.add('is-in'); nameAnim?.timeScale(1).play(); },
-      onLeaveBack: () => { p.classList.remove('is-in'); nameAnim?.timeScale(2.4).reverse(); },
-    });
+    })
+      .fromTo(name, { yPercent: 35 }, { yPercent: 0, ease: 'none' }, 0)
+      .fromTo(img, { yPercent: 10 }, { yPercent: 0, ease: 'none' }, 0);
     ScrollTrigger.create({
       trigger: stack, start: () => at(i)() + ' 44px', end: () => at(i + 1)() + ' 44px', invalidateOnRefresh: true,
       onToggle: (s) => s.isActive && setNav(p.dataset.navInk, p.dataset.navBg),
     });
   });
 }
+
+// With a mouse or trackpad, the brands settle like cards: once you stop, the page eases to the
+// next brand in the direction you were going, so a card is never left half-covered.
+if (stack && fine && !reduced) {
+  const panels = $$('[data-panel]', stack);
+  let points: number[] = [];
+  const measure = () => {
+    const top = stack.getBoundingClientRect().top + scrollY, h = panels[0].offsetHeight;
+    // The hero, each brand, and the moment the reel has fully covered the last brand.
+    points = [0, ...panels.map((_, i) => top + i * h), top + panels.length * h];
+  };
+  measure();
+  ScrollTrigger.addEventListener('refresh', measure);
+  const ease = (x: number) => 1 - Math.pow(1 - x, 4);
+  let timer = 0, dir = 0;
+  lenis.on('virtual-scroll', ({ deltaY }: { deltaY: number }) => {
+    if (deltaY) dir = Math.sign(deltaY);
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      const target = (lenis as any).targetScroll as number;
+      const last = points[points.length - 1];
+      // Past the last point the reel takes over and scrolls freely.
+      if (target < 0 || target >= last) return;
+      let i = points.length - 1;
+      while (i > 0 && points[i] > target) i--;
+      const prev = points[i], next = points[i + 1];
+      const p = (target - prev) / (next - prev);
+      const to = dir > 0 ? (p > 0.12 ? next : prev) : (p < 0.88 ? prev : next);
+      if (Math.abs(to - target) > 2) lenis.scrollTo(to, { duration: 0.9, easing: ease });
+    }, 150);
+  });
+}
+
+// Warm up the brand covers before they slide in, so no frame waits on an image to decode.
+const warm = () => $$<HTMLImageElement>('.panel-img img').forEach((im, i) => setTimeout(() => {
+  im.loading = 'eager'; im.decode?.().catch(() => {});
+}, i * 150));
+if ('requestIdleCallback' in window) (window as any).requestIdleCallback(warm, { timeout: 3000 });
+else setTimeout(warm, 2000);
 
 // Everything else on the dark page gives the nav back its own colours.
 $$('.reel, .evo, .crafts, .bcta').forEach((el) => ScrollTrigger.create({
@@ -289,8 +320,9 @@ if (reel) {
   const tween = gsap.to(track, {
     x: () => -dist(), ease: 'none',
     scrollTrigger: {
-      trigger: reel, pin: $('.reel-pin', reel), start: 'top top', end: () => '+=' + dist(),
-      scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
+      // Lenis already smooths the scroll, so the scrub follows it directly (no second layer of lag).
+      trigger: reel, pin: $('.reel-pin', reel), start: 'top top', end: () => '+=' + dist() * 0.8,
+      scrub: true, invalidateOnRefresh: true, anticipatePin: 1,
       onUpdate: (s) => { if (bar) bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
     },
   });

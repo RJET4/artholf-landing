@@ -268,7 +268,7 @@ export const brands: Brand[] = [
   {
     slug: 'laiyu',
     name: 'Laiyu',
-    sector: 'Indigenous rice spirit',
+    sector: 'Indigenous whiskey',
     place: 'Manipur, India',
     scope: ['Brand identity', 'Packaging', 'Illustration', 'Guidelines'],
     tags: ['identity', 'guidelines', 'packaging'],
@@ -278,13 +278,13 @@ export const brands: Brand[] = [
     ar: 1.6,
     line: 'Refining heritage into elegance.',
     summary:
-      'A Sekmai rice spirit from Manipur, made from unpolished rice fermented with the sacred hamei. Hand-drawn village scenes wrap the bottle, and a mark drawn from the craft signs it.',
+      'An indigenous whiskey from Sekmai, Manipur, made from unpolished rice fermented with the sacred hamei. Hand-drawn village scenes wrap the bottle, and a mark drawn from the craft signs it.',
     cover: '01',
     peek: ['01', '02', '03', '09', '11', '12'],
     chapters: [
       {
         title: 'The story',
-        text: 'Every illustration comes from the making of the spirit: the rice, the trees, the cart and the pot.',
+        text: 'Every illustration comes from the making of the whiskey: the rice, the trees, the cart and the pot.',
         rows: [['02']],
       },
       {

@@ -9,7 +9,7 @@ const n = (x: number) => String(x).padStart(2, '0');
 
 // Fewer, calmer pieces: 12 pages on the ring, 12 pages in the reel.
 const ring = ringPages.slice(0, 12);
-const pick = ['ivory/03', 'ivory/04', 'creatara/19', 'creatara/28', 'vimals/08', 'bigme/03', 'bigme/08', 'gcc/09', 'wab/10', 'laiyu/08', 'take/03', 'varae/04'];
+const pick = ['ivory/03', 'ivory/04', 'creatara/19', 'bigme/03', 'gcc/09', 'laiyu/08', 'take/03', 'varae/04'];
 const pages = pick.map((id) => reel.find((r) => r.id === id)!).filter(Boolean);
 
 // What we make: one word each, with a page from the work behind it.
@@ -29,7 +29,8 @@ const set = (id: string) => `${small(id)} 760w, ${src(id)} 1800w`;
   image="/branding/ivory/01.webp"
 >
   <main>
-    <!-- Hero: a slow ring of guideline pages -->
+    <div class="lead">
+    <!-- Hero: a slow ring of guideline pages. It stays put while the first brand slides over it. -->
     <section class="hero" data-hero data-nav-ink="#f2efe9" data-nav-bg="#070707">
       <div class="ring-stage" data-ring-stage>
         <div class="ring" data-ring>
@@ -61,16 +62,18 @@ const set = (id: string) => `${small(id)} 760w, ${src(id)} 1800w`;
                 <span>{n(i + 1)} / {n(brands.length)}</span>
                 <span>{b.sector}</span>
               </div>
+              <h2 class="panel-name disp" style={`--len:${b.name.length}`}>{b.name}</h2>
               <figure class="panel-img" style={`--ar:${ratio(cover)}`}>
-                <img srcset={set(cover)} sizes="(max-width: 860px) 92vw, 70vw" src={src(cover)} alt={`${b.name} brand guidelines`} loading={i < 1 ? 'eager' : 'lazy'} decoding="async" />
+                <img srcset={set(cover)} sizes="(max-width: 860px) 92vw, 64vw" src={src(cover)} alt={`${b.name} brand guidelines`} loading={i < 1 ? 'eager' : 'lazy'} decoding="async" />
               </figure>
-              <h2 class="panel-name disp" style={`--len:${b.name.length}`}><span data-panel-name>{b.name}</span></h2>
             </a>
             <div class="panel-dim" aria-hidden="true"></div>
           </article>
         );
       })}
+      <div class="stack-tail" aria-hidden="true"></div>
     </section>
+    </div>
 
     <!-- Inside the guidelines: one slow sideways reel -->
     <section class="reel" data-reel data-nav-ink="#f2efe9" data-nav-bg="#070707">
