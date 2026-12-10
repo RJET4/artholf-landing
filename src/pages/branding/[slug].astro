@@ -1,6 +1,6 @@
 ---
 import BrandLayout from '../../layouts/BrandLayout.astro';
-import { brands, full, src, small, ratio, brandUrl, type Brand } from '../../content/branding';
+import { brands, full, src, small, set, ratio, brandUrl, type Brand } from '../../content/branding';
 
 export function getStaticPaths() {
   return brands.map((b, i) => ({ params: { slug: b.slug }, props: { b, i } }));
@@ -32,7 +32,7 @@ const pageIds = b.pages;
     </section>
 
     <figure class="c-cover" data-cover style={`--ar:${ratio(cover)}`} data-lb={cover} data-cursor="Zoom">
-      <img src={src(cover)} alt={`${b.name} brand guidelines cover`} fetchpriority="high" />
+      <img srcset={set(cover)} sizes="94vw" src={src(cover)} alt={`${b.name} brand guidelines cover`} fetchpriority="high" />
     </figure>
 
     <section class="c-intro">
@@ -42,8 +42,8 @@ const pageIds = b.pages;
     {b.compare && (
       <section class="c-compare">
         <div class="cmp" data-cmp style={`--ar:${ratio(b.compare.after)}`} data-cursor="Drag">
-          <img class="cmp-after" src={src(b.compare.after)} alt={`${b.name} ${b.compare.afterLabel}`} loading="lazy" />
-          <div class="cmp-before"><img src={src(b.compare.before)} alt={`${b.name} ${b.compare.beforeLabel}`} loading="lazy" /></div>
+          <img class="cmp-after" srcset={set(b.compare.after)} sizes="94vw" src={src(b.compare.after)} alt={`${b.name} ${b.compare.afterLabel}`} loading="lazy" />
+          <div class="cmp-before"><img srcset={set(b.compare.before)} sizes="94vw" src={src(b.compare.before)} alt={`${b.name} ${b.compare.beforeLabel}`} loading="lazy" /></div>
           <span class="cmp-tag cmp-tag-l">{b.compare.beforeLabel}</span>
           <span class="cmp-tag cmp-tag-r">{b.compare.afterLabel}</span>
           <div class="cmp-handle" aria-hidden="true"><i>↔</i></div>
@@ -64,7 +64,11 @@ const pageIds = b.pages;
               const id = full(b, p);
               return (
                 <figure class="c-shot" data-shot data-lb={id} data-cursor="Zoom" style={`--ar:${ratio(id)}`}>
-                  <img src={src(id)} alt={`${b.name}: ${c.title}`} loading="lazy" decoding="async" />
+                  <img
+                    srcset={set(id)}
+                    sizes={row.length === 2 ? '(max-width: 860px) 94vw, 47vw' : '100vw'}
+                    src={src(id)} alt={`${b.name}: ${c.title}`} loading="lazy" decoding="async"
+                  />
                 </figure>
               );
             })}

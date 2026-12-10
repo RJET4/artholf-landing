@@ -21,7 +21,7 @@ const arrive = root.classList.contains('wipe-in') ? 0.5 : root.classList.contain
 const morph = 'CSSViewTransitionRule' in window && !reduced;
 
 /* ---------- smooth scroll ---------- */
-const lenis = new Lenis({ lerp: reduced ? 1 : 0.1, anchors: true });
+const lenis = new Lenis({ lerp: reduced ? 1 : 0.12, anchors: true });
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((t) => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
@@ -119,8 +119,8 @@ $$('[data-split]').forEach((el) => {
       el.classList.add('is-split');
       if (reduced) return;
       return gsap.from(self.words, {
-        yPercent: 120, duration: onLoad ? 1.5 : 1.1, ease: 'expo.out',
-        stagger: onLoad ? 0.09 : 0.07, delay: onLoad ? arrive + 0.1 : 0,
+        yPercent: 120, duration: onLoad ? 1.25 : 1.1, ease: 'expo.out',
+        stagger: 0.07, delay: onLoad ? arrive : 0,
         // Starts as the line enters the screen, so it has finished by the time you read it.
         scrollTrigger: onLoad ? undefined : { trigger: el, start: 'top bottom', once: true },
       });
@@ -173,7 +173,7 @@ $$('[data-words]').forEach((el) => {
 const ring = $('[data-ring]');
 const hero = $('[data-hero]');
 if (hero) {
-  gsap.from('.hero-eyebrow, .scroll-hint', { opacity: 0, y: 10, duration: 1.2, ease: 'power3.out', delay: arrive + 0.9 });
+  gsap.from('.hero-eyebrow, .scroll-hint', { opacity: 0, y: 10, duration: 1.2, ease: 'power3.out', delay: arrive + 0.6 });
   // The hero is sticky, so its scroll ranges are plain numbers: 0 to one screen.
   gsap.to('.hero-copy', {
     yPercent: -10, opacity: 0, ease: 'none',
@@ -293,8 +293,8 @@ if (stack && fine && !reduced) {
       const prev = points[i], next = points[i + 1];
       const p = (target - prev) / (next - prev);
       const to = dir > 0 ? (p > 0.12 ? next : prev) : (p < 0.88 ? prev : next);
-      if (Math.abs(to - target) > 2) lenis.scrollTo(to, { duration: 0.9, easing: ease });
-    }, 150);
+      if (Math.abs(to - target) > 2) lenis.scrollTo(to, { duration: 0.7, easing: ease });
+    }, 120);
   });
 }
 
@@ -416,7 +416,7 @@ if ($('[data-case]')) {
   $$('[data-shot]').forEach((shot) => {
     gsap.fromTo(shot, { y: 80, opacity: 0.2 }, {
       y: 0, opacity: 1, ease: 'none',
-      scrollTrigger: { trigger: shot, start: 'top 100%', end: 'top 62%', scrub: true },
+      scrollTrigger: { trigger: shot, start: 'top 100%', end: 'top 72%', scrub: true },
     });
     gsap.fromTo($('img', shot), { scale: 1.12 }, {
       scale: 1, ease: 'none',

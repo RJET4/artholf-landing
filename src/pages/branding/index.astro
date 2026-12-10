@@ -1,7 +1,7 @@
 ---
 import BrandLayout from '../../layouts/BrandLayout.astro';
 import { copy } from '../../content/copy';
-import { brands, reel, ringPages, full, src, small, ratio, brandUrl, brandFor } from '../../content/branding';
+import { brands, reel, ringPages, full, src, small, set, ratio, brandUrl, brandFor } from '../../content/branding';
 
 const bySlug = Object.fromEntries(brands.map((b) => [b.slug, b]));
 const bigme = bySlug['bigme'];
@@ -21,7 +21,6 @@ const crafts = [
   ['Campaigns', 'gcc/18'],
   ['Space', 'creatara/29'],
 ];
-const set = (id: string) => `${small(id)} 760w, ${src(id)} 1800w`;
 ---
 <BrandLayout
   title="Artholf Studios — Brand identity and guidelines"

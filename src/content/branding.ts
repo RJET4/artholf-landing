@@ -164,8 +164,8 @@ export const brands: Brand[] = [
     line: 'Mono brand. Colourful products.',
     summary:
       'A supplement brand that started with gummies and grew into tablets, powders, protein and collagen. We kept the name, the weight and the attitude, and rebuilt the system around them, written for people and for AI tools.',
-    cover: 'bigme/01',
-    peek: ['bigme/01', 'bigmeold/06', 'bigme/10', 'bigme/16', 'bigmeold/17', 'bigme/17'],
+    cover: 'bigmeold/06',
+    peek: ['bigmeold/06', 'bigme/01', 'bigme/10', 'bigme/16', 'bigmeold/17', 'bigme/17'],
     compare: {
       before: 'bigmeold/13',
       after: 'bigme/07',
@@ -176,7 +176,7 @@ export const brands: Brand[] = [
       {
         title: 'Where it started',
         text: 'The 2024 identity: a heavy, forward-leaning wordmark and a loud colour set for the first gummies.',
-        rows: [['bigmeold/06'], ['bigmeold/09', 'bigmeold/17']],
+        rows: [['bigmeold/01'], ['bigmeold/09', 'bigmeold/17']],
       },
       {
         title: 'Twelve rules',
@@ -410,6 +410,9 @@ export const brandFor = (id: string) => {
 };
 export const src = (id: string) => `/branding/${id}.webp`;
 export const small = (id: string) => `/branding/${id}-s.webp`;
+export const mid = (id: string) => `/branding/${id}-m.webp`;
+// Three widths, so phones and ordinary screens never download the 1800px file.
+export const set = (id: string) => `${small(id)} 760w, ${mid(id)} 1200w, ${src(id)} 1800w`;
 
 // Aspect ratio of a page, by the guideline it came from.
 const arOf: Record<string, number> = { laiyu: 1.6, take: 1.5, varae: 1.5 };
