@@ -1,6 +1,5 @@
 ---
 import BrandLayout from '../../layouts/BrandLayout.astro';
-import { copy } from '../../content/copy';
 import { brands, full, src, small, ratio, brandUrl, type Brand } from '../../content/branding';
 
 export function getStaticPaths() {
@@ -25,15 +24,11 @@ const pageIds = b.pages;
   <main class="case" data-case>
     <section class="c-hero">
       <div class="c-top label">
-        <span>Case {n(i + 1)} / {n(brands.length)}</span>
+        <span>{n(i + 1)} / {n(brands.length)}</span>
         <span>{b.sector}{b.place ? ` · ${b.place}` : ''}</span>
       </div>
       <h1 class="c-title disp" data-split>{b.name}</h1>
-      <dl class="c-meta">
-        <div><dt>Sector</dt><dd>{b.sector}</dd></div>
-        {b.place && <div><dt>Based in</dt><dd>{b.place}</dd></div>}
-        <div class="c-meta-scope"><dt>What we made</dt><dd>{b.scope.join(' · ')}</dd></div>
-      </dl>
+      <p class="c-scope">{b.scope.join(' · ')}</p>
     </section>
 
     <figure class="c-cover" data-cover style={`--ar:${ratio(cover)}`} data-lb={cover} data-cursor="Zoom">
@@ -42,12 +37,10 @@ const pageIds = b.pages;
 
     <section class="c-intro">
       <p class="c-line disp" data-words>{b.line}</p>
-      <p class="c-sum" data-reveal>{b.summary}</p>
     </section>
 
     {b.compare && (
       <section class="c-compare">
-        <span class="label">Before and after</span>
         <div class="cmp" data-cmp style={`--ar:${ratio(b.compare.after)}`} data-cursor="Drag">
           <img class="cmp-after" src={src(b.compare.after)} alt={`${b.name} ${b.compare.afterLabel}`} loading="lazy" />
           <div class="cmp-before"><img src={src(b.compare.before)} alt={`${b.name} ${b.compare.beforeLabel}`} loading="lazy" /></div>
@@ -59,10 +52,9 @@ const pageIds = b.pages;
       </section>
     )}
 
-    {b.chapters.map((c, ci) => (
+    {b.chapters.map((c) => (
       <section class="c-ch">
         <header class="c-ch-head" data-reveal>
-          <span class="c-ch-n disp">{n(ci + 1)}</span>
           <h2 class="c-ch-title disp">{c.title}</h2>
           <p>{c.text}</p>
         </header>
@@ -83,8 +75,8 @@ const pageIds = b.pages;
 
     <section class="c-pages">
       <div class="c-pages-head">
-        <span class="label">The guideline, page by page</span>
-        <span class="label">{pageIds.length} pages shown · drag or scroll →</span>
+        <span class="label">Page by page</span>
+        <span class="label">{pageIds.length} pages →</span>
       </div>
       <div class="c-strip" data-strip>
         {pageIds.map((id, k) => (
@@ -96,13 +88,8 @@ const pageIds = b.pages;
       </div>
     </section>
 
-    <section class="c-ask">
-      <p class="disp">Want a system like this?</p>
-      <a class="btn-pill" href={copy.calendlyUrl} target="_blank" rel="noopener" data-cursor="Book">Book a 30-min call <i>→</i></a>
-    </section>
-
-    <a class="c-next" href={brandUrl(next)} data-wipe-color={next.bg} style={`--nbg:${next.bg};--nink:${next.ink}`} data-cursor="Next">
-      <span class="label">Next brand</span>
+    <a class="c-next" href={brandUrl(next)} data-wipe-color={next.bg} style={`--nbg:${next.bg};--nink:${next.ink}`} data-nav-ink={next.ink} data-nav-bg={next.bg} data-cursor="Next">
+      <span class="label">Next</span>
       <span class="c-next-name disp">{next.name}</span>
       <span class="c-next-img"><img src={small(full(next, next.cover))} alt="" loading="lazy" /></span>
     </a>

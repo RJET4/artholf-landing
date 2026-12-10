@@ -18,7 +18,7 @@ const { title, description, image, bg = '#070707', ink = '#f2efe9', accent = '#f
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>
-<html lang="en" style={`--bg:${bg};--ink:${ink};--accent:${accent};--page-bg:${bg};--page-ink:${ink}`}>
+<html lang="en" style={`--bg:${bg};--ink:${ink};--accent:${accent};--page-bg:${bg};--page-ink:${ink};--nav-ink:${ink};--nav-bg:${bg}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,16 +44,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   </head>
   <body>
     <div class="wipe" data-wipe aria-hidden="true"></div>
-    <div class="grain" aria-hidden="true"></div>
-    <div class="cur" aria-hidden="true"><span class="cur-dot"></span><span class="cur-label"></span></div>
+    <div class="cur" aria-hidden="true"><span class="cur-label"></span></div>
 
     <header class="bnav">
-      <a class="bnav-logo" href="/branding" data-wipe-color="#070707" aria-label="Artholf Studios, brand identity">
-        <img src="/logo.png" alt="Artholf Studios" width="600" height="216" />
-      </a>
+      <a class="bnav-logo" href="/branding" data-wipe-color="#070707" aria-label="Artholf Studios, brand identity"></a>
       {back
         ? <a class="bnav-mid" href="/branding#work" data-wipe-color="#070707">← All brands</a>
-        : <span class="bnav-mid">Brand identity<br />and guidelines</span>}
+        : <span class="bnav-mid" aria-hidden="true"></span>}
       <a class="bnav-cta" href={copy.calendlyUrl} target="_blank" rel="noopener" data-cursor="Book">Book a call</a>
     </header>
 
@@ -61,16 +58,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
     <footer class="bfoot">
       <div class="bfoot-row">
-        <img class="bfoot-logo" src="/logo.png" alt="Artholf Studios" width="600" height="216" loading="lazy" />
+        <span class="bfoot-logo" role="img" aria-label="Artholf Studios"></span>
         <div class="bfoot-links">
           <a href={copy.calendlyUrl} target="_blank" rel="noopener">Book a 30-min call</a>
           <a href={`mailto:${copy.email}`}>{copy.email}</a>
-          <a href="/">CGI films, websites and content →</a>
+          <a href="/">CGI, films and websites →</a>
         </div>
       </div>
       <div class="bfoot-base">
         <span>© {new Date().getFullYear()} Artholf Studios</span>
-        <span>Brand identity · Guidelines · Art direction · CGI</span>
       </div>
     </footer>
 
