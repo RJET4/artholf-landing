@@ -1,0 +1,118 @@
+---
+import BrandLayout from '../../layouts/BrandLayout.astro';
+import { copy } from '../../content/copy';
+import { brands, full, src, small, ratio, brandUrl, type Brand } from '../../content/branding';
+
+export function getStaticPaths() {
+  return brands.map((b, i) => ({ params: { slug: b.slug }, props: { b, i } }));
+}
+const { b, i } = Astro.props as { b: Brand; i: number };
+const next = brands[(i + 1) % brands.length];
+const cover = full(b, b.cover);
+const n = (x: number) => String(x).padStart(2, '0');
+// Every image on the page, in order, for the lightbox.
+const pageIds = b.pages;
+---
+<BrandLayout
+  title={`${b.name} — brand identity by Artholf Studios`}
+  description={`${b.name}: ${b.line} ${b.summary}`}
+  image={src(cover)}
+  bg={b.bg}
+  ink={b.ink}
+  accent={b.accent}
+  back
+>
+  <main class="case" data-case>
+    <section class="c-hero">
+      <div class="c-top label">
+        <span>Case {n(i + 1)} / {n(brands.length)}</span>
+        <span>{b.sector}{b.place ? ` · ${b.place}` : ''}</span>
+      </div>
+      <h1 class="c-title disp" data-split>{b.name}</h1>
+      <dl class="c-meta">
+        <div><dt>Sector</dt><dd>{b.sector}</dd></div>
+        {b.place && <div><dt>Based in</dt><dd>{b.place}</dd></div>}
+        <div class="c-meta-scope"><dt>What we made</dt><dd>{b.scope.join(' · ')}</dd></div>
+      </dl>
+    </section>
+
+    <figure class="c-cover" data-cover style={`--ar:${ratio(cover)}`} data-lb={cover} data-cursor="Zoom">
+      <img src={src(cover)} alt={`${b.name} brand guidelines cover`} fetchpriority="high" />
+    </figure>
+
+    <section class="c-intro">
+      <p class="c-line disp" data-words>{b.line}</p>
+      <p class="c-sum" data-reveal>{b.summary}</p>
+    </section>
+
+    {b.compare && (
+      <section class="c-compare">
+        <span class="label">Before and after</span>
+        <div class="cmp" data-cmp style={`--ar:${ratio(b.compare.after)}`} data-cursor="Drag">
+          <img class="cmp-after" src={src(b.compare.after)} alt={`${b.name} ${b.compare.afterLabel}`} loading="lazy" />
+          <div class="cmp-before"><img src={src(b.compare.before)} alt={`${b.name} ${b.compare.beforeLabel}`} loading="lazy" /></div>
+          <span class="cmp-tag cmp-tag-l">{b.compare.beforeLabel}</span>
+          <span class="cmp-tag cmp-tag-r">{b.compare.afterLabel}</span>
+          <div class="cmp-handle" aria-hidden="true"><i>↔</i></div>
+          <input class="cmp-range" type="range" min="0" max="100" value="50" aria-label={`Compare ${b.compare.beforeLabel} with ${b.compare.afterLabel}`} />
+        </div>
+      </section>
+    )}
+
+    {b.chapters.map((c, ci) => (
+      <section class="c-ch">
+        <header class="c-ch-head" data-reveal>
+          <span class="c-ch-n disp">{n(ci + 1)}</span>
+          <h2 class="c-ch-title disp">{c.title}</h2>
+          <p>{c.text}</p>
+        </header>
+        {c.rows.map((row, ri) => (
+          <div class={`c-row c-row-${row.length} ${row.length === 1 && ri === 0 ? 'is-full' : ''}`}>
+            {row.map((p) => {
+              const id = full(b, p);
+              return (
+                <figure class="c-shot" data-shot data-lb={id} data-cursor="Zoom" style={`--ar:${ratio(id)}`}>
+                  <img src={src(id)} alt={`${b.name}: ${c.title}`} loading="lazy" decoding="async" />
+                </figure>
+              );
+            })}
+          </div>
+        ))}
+      </section>
+    ))}
+
+    <section class="c-pages">
+      <div class="c-pages-head">
+        <span class="label">The guideline, page by page</span>
+        <span class="label">{pageIds.length} pages shown · drag or scroll →</span>
+      </div>
+      <div class="c-strip" data-strip>
+        {pageIds.map((id, k) => (
+          <button class="c-page" data-lb={id} data-cursor="Zoom" style={`--ar:${ratio(id)}`} aria-label={`Open page ${k + 1}`}>
+            <img src={small(id)} alt="" loading="lazy" decoding="async" />
+            <span>{n(k + 1)}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="c-ask">
+      <p class="disp">Want a system like this?</p>
+      <a class="btn-pill" href={copy.calendlyUrl} target="_blank" rel="noopener" data-cursor="Book">Book a 30-min call <i>→</i></a>
+    </section>
+
+    <a class="c-next" href={brandUrl(next)} data-wipe-color={next.bg} style={`--nbg:${next.bg};--nink:${next.ink}`} data-cursor="Next">
+      <span class="label">Next brand</span>
+      <span class="c-next-name disp">{next.name}</span>
+      <span class="c-next-img"><img src={small(full(next, next.cover))} alt="" loading="lazy" /></span>
+    </a>
+  </main>
+
+  <div class="lb" data-lightbox hidden>
+    <button class="lb-close" data-lb-close aria-label="Close">Close ✕</button>
+    <button class="lb-prev" data-lb-prev aria-label="Previous page">←</button>
+    <img alt="" data-lb-img />
+    <button class="lb-next" data-lb-next aria-label="Next page">→</button>
+    <span class="lb-count label" data-lb-count></span>
+  </div>
+</BrandLayout>

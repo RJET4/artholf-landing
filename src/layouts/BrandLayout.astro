@@ -1,0 +1,81 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/branding.css';
+import { copy } from '../content/copy';
+
+interface Props {
+  title: string;
+  description: string;
+  image: string;
+  bg?: string;
+  ink?: string;
+  accent?: string;
+  back?: boolean;
+}
+const { title, description, image, bg = '#070707', ink = '#f2efe9', accent = '#ff4a1c', back = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+<!doctype html>
+<html lang="en" style={`--bg:${bg};--ink:${ink};--accent:${accent};--page-bg:${bg};--page-ink:${ink}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- Shared by link only, kept out of search results -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={bg} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preload" href="/fonts/coolvetica.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Arriving from another branding page: start covered by the colour wipe, then reveal.
+      try {
+        var w = sessionStorage.getItem('wipe');
+        if (w) { document.documentElement.classList.add('wipe-in'); document.documentElement.style.setProperty('--wipe', w); }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="wipe" data-wipe aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cur" aria-hidden="true"><span class="cur-dot"></span><span class="cur-label"></span></div>
+
+    <header class="bnav">
+      <a class="bnav-logo" href="/branding" data-wipe-color="#070707" aria-label="Artholf Studios, brand identity">
+        <img src="/logo.png" alt="Artholf Studios" width="600" height="216" />
+      </a>
+      {back
+        ? <a class="bnav-mid" href="/branding#work" data-wipe-color="#070707">← All brands</a>
+        : <span class="bnav-mid">Brand identity<br />and guidelines</span>}
+      <a class="bnav-cta" href={copy.calendlyUrl} target="_blank" rel="noopener" data-cursor="Book">Book a call</a>
+    </header>
+
+    <slot />
+
+    <footer class="bfoot">
+      <div class="bfoot-row">
+        <img class="bfoot-logo" src="/logo.png" alt="Artholf Studios" width="600" height="216" loading="lazy" />
+        <div class="bfoot-links">
+          <a href={copy.calendlyUrl} target="_blank" rel="noopener">Book a 30-min call</a>
+          <a href={`mailto:${copy.email}`}>{copy.email}</a>
+          <a href="/">CGI films, websites and content →</a>
+        </div>
+      </div>
+      <div class="bfoot-base">
+        <span>© {new Date().getFullYear()} Artholf Studios</span>
+        <span>Brand identity · Guidelines · Art direction · CGI</span>
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/branding';
+    </script>
+  </body>
+</html>
