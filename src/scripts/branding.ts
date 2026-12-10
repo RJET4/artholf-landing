@@ -2,9 +2,10 @@
 // Rule of thumb: animate transform and opacity only, one moving thing per screen.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,6 +13,10 @@ const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector(s) as T | null;
 const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => [...el.querySelectorAll(s)] as T[];
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+// How long to wait before the first entrance, so it plays after any page transition.
+const arrive = root.classList.contains('wipe-in') ? 0.5 : root.classList.contains('vt-in') ? 0.3 : 0.15;
+// Browsers that can morph one page into the next (Chrome, Edge, Safari 18.2+).
+const morph = 'CSSViewTransitionRule' in window && !reduced;
 
 /* ---------- smooth scroll ---------- */
 const lenis = new Lenis({ lerp: reduced ? 1 : 0.09, anchors: true });
@@ -29,11 +34,28 @@ if (wipe && root.classList.contains('wipe-in')) {
     onComplete: () => root.classList.remove('wipe-in'),
   });
 }
+const clearNames = () => $$<HTMLElement>('[style*="view-transition-name"]').forEach((el) => { el.style.viewTransitionName = ''; });
+// Coming back through history can morph the cover home again; tidy the names once that has played.
+addEventListener('pagereveal', (e: any) => {
+  if (e.viewTransition) e.viewTransition.finished.finally(clearNames); else clearNames();
+});
 document.addEventListener('click', (e) => {
   const a = (e.target as Element).closest('a[data-wipe-color]') as HTMLAnchorElement | null;
   if (!a || !wipe || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
   const url = new URL(a.href, location.href);
   if (url.origin !== location.origin || url.pathname === location.pathname) return;
+  if (morph) {
+    // Let the browser navigate; the brand's cover flies into place on the next page.
+    clearNames();
+    const cover = $<HTMLElement>('.panel-img img, .c-next-img img', a);
+    if (cover) {
+      // Only one element may carry the name, so this page's own cover steps aside.
+      $$<HTMLElement>('.c-cover').forEach((c) => { c.style.viewTransitionName = 'none'; });
+      cover.style.viewTransitionName = 'cover';
+      try { sessionStorage.setItem('vt', '1'); } catch {}
+    }
+    return;
+  }
   e.preventDefault();
   const c = a.dataset.wipeColor || '#070707';
   try { sessionStorage.setItem('wipe', c); } catch {}
@@ -85,11 +107,42 @@ if (cur && fine) {
   });
 }
 
-/* ---------- line reveals ---------- */
+/* ---------- headlines: letters rise from behind each line (GSAP SplitText) ---------- */
+$$('[data-split]').forEach((el) => {
+  const onLoad = el.dataset.split === 'load';
+  SplitText.create(el, {
+    type: 'lines,words,chars', mask: 'lines', linesClass: 'sl', wordsClass: 'sw', charsClass: 'sc', tag: 'span', autoSplit: true,
+    onSplit: (self) => {
+      el.classList.add('is-split');
+      if (reduced) return;
+      return gsap.from(self.chars, {
+        yPercent: 130, duration: onLoad ? 1.5 : 1.25, ease: 'expo.out',
+        stagger: { each: onLoad ? 0.032 : 0.02 }, delay: onLoad ? arrive + 0.1 : 0,
+        scrollTrigger: onLoad ? undefined : { trigger: el, start: 'top 88%', once: true },
+      });
+    },
+  });
+});
+
+/* ---------- links: letters roll over on hover ---------- */
+$$('[data-roll]').forEach((el) => {
+  const text = el.textContent || '';
+  const a = el.closest('a');
+  if (a && !a.hasAttribute('aria-label')) a.setAttribute('aria-label', a.textContent!.replace(/\s+/g, ' ').trim());
+  el.setAttribute('aria-hidden', 'true');
+  el.textContent = '';
+  [...text].forEach((ch, i) => {
+    const c = document.createElement('span');
+    c.className = 'rc'; c.textContent = ch; c.style.setProperty('--i', String(i));
+    el.append(c);
+  });
+});
+
+/* ---------- soft fades ---------- */
 const io = new IntersectionObserver((entries) => {
   entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
 }, { rootMargin: '0px 0px -12% 0px' });
-$$('[data-lines], [data-reveal], .craft').forEach((el) => io.observe(el));
+$$('[data-reveal]').forEach((el) => io.observe(el));
 
 $$('[data-words]').forEach((el) => {
   const words = (el.textContent || '').trim().split(/\s+/);
@@ -116,9 +169,7 @@ $$('[data-words]').forEach((el) => {
 const ring = $('[data-ring]');
 const hero = $('[data-hero]');
 if (hero) {
-  const delay = root.classList.contains('wipe-in') ? 0.5 : 0.15;
-  gsap.from('.hero-title .ln > span', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.1, delay: delay + 0.25 });
-  gsap.from('.hero-eyebrow, .scroll-hint', { opacity: 0, duration: 1.2, ease: 'power2.out', delay: delay + 0.7 });
+  gsap.from('.hero-eyebrow, .scroll-hint', { opacity: 0, y: 10, duration: 1.2, ease: 'power3.out', delay: arrive + 0.9 });
   gsap.to('.hero-copy', {
     yPercent: -12, opacity: 0, ease: 'none',
     scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 25%', scrub: true },
@@ -184,6 +235,19 @@ if (stack) {
   panels.forEach((p, i) => {
     const inner = $('.panel-in', p)!;
     const img = $('.panel-img', p)!;
+    // The brand name rises letter by letter when the card arrives, and sinks if you scroll back.
+    let nameAnim: gsap.core.Tween | undefined;
+    const name = $('[data-panel-name]', p);
+    if (name) SplitText.create(name, {
+      type: 'lines,words,chars', mask: 'lines', linesClass: 'sl', wordsClass: 'sw', charsClass: 'sc', tag: 'span', autoSplit: true,
+      onSplit: (self) => {
+        if (reduced) return;
+        nameAnim = gsap.fromTo(self.chars, { yPercent: 130 }, {
+          yPercent: 0, duration: 1.15, ease: 'expo.out', stagger: 0.026, paused: !p.classList.contains('is-in'),
+        });
+        return nameAnim;
+      },
+    });
     // The next brand slides over: this one settles back and dims.
     if (i < panels.length - 1) {
       gsap.timeline({
@@ -200,7 +264,8 @@ if (stack) {
     // The name rises once the card is mostly in.
     ScrollTrigger.create({
       trigger: stack, start: () => at(i - 0.35)() + ' top', invalidateOnRefresh: true,
-      onEnter: () => p.classList.add('is-in'), onLeaveBack: () => p.classList.remove('is-in'),
+      onEnter: () => { p.classList.add('is-in'); nameAnim?.timeScale(1).play(); },
+      onLeaveBack: () => { p.classList.remove('is-in'); nameAnim?.timeScale(2.4).reverse(); },
     });
     ScrollTrigger.create({
       trigger: stack, start: () => at(i)() + ' 44px', end: () => at(i + 1)() + ' 44px', invalidateOnRefresh: true,
@@ -228,6 +293,13 @@ if (reel) {
       scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
       onUpdate: (s) => { if (bar) bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
     },
+  });
+  // Each page grows into place as it enters from the right.
+  $$('.reel-card', reel).forEach((card) => {
+    gsap.fromTo(card, { scale: 0.86, opacity: 0.3, transformOrigin: '0% 60%' }, {
+      scale: 1, opacity: 1, ease: 'none',
+      scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left 100%', end: 'left 62%', scrub: true },
+    });
   });
   $$('.reel-img img', reel).forEach((img) => {
     gsap.fromTo(img, { xPercent: -5 }, {
@@ -298,23 +370,12 @@ $$('[data-magnet]').forEach((m) => {
 
 /* ---------- case study ---------- */
 if ($('[data-case]')) {
-  const delay = root.classList.contains('wipe-in') ? 0.5 : 0.15;
-  const title = $('[data-split]');
-  if (title) {
-    const words = (title.textContent || '').trim().split(/\s+/);
-    title.textContent = '';
-    words.forEach((w, i) => {
-      const wd = document.createElement('span'); wd.className = 'wd';
-      [...w].forEach((ch) => { const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch; wd.append(c); });
-      title.append(wd); if (i < words.length - 1) title.append(' ');
-    });
-    gsap.from($$('.ch', title), { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: 0.025, delay });
-  }
-  gsap.from('.c-top, .c-scope', { opacity: 0, duration: 1.1, ease: 'power2.out', delay: delay + 0.45 });
+  gsap.from('.c-top, .c-scope', { opacity: 0, y: 10, duration: 1.1, ease: 'power3.out', delay: arrive + 0.55 });
 
   const cover = $('[data-cover]');
   if (cover) {
-    gsap.from(cover, { yPercent: 12, opacity: 0, duration: 1.5, ease: 'expo.out', delay: delay + 0.25 });
+    // After a morph the cover has already flown into place.
+    if (!root.classList.contains('vt-in')) gsap.from(cover, { yPercent: 10, opacity: 0, duration: 1.6, ease: 'expo.out', delay: arrive + 0.3 });
     gsap.fromTo($('img', cover), { scale: 1.15 }, {
       scale: 1, ease: 'none', scrollTrigger: { trigger: cover, start: 'top bottom', end: 'bottom top', scrub: true },
     });

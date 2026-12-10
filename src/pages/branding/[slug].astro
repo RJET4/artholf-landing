@@ -27,7 +27,7 @@ const pageIds = b.pages;
         <span>{n(i + 1)} / {n(brands.length)}</span>
         <span>{b.sector}{b.place ? ` · ${b.place}` : ''}</span>
       </div>
-      <h1 class="c-title disp" data-split>{b.name}</h1>
+      <h1 class="c-title disp" data-split="load">{b.name}</h1>
       <p class="c-scope">{b.scope.join(' · ')}</p>
     </section>
 
@@ -54,9 +54,9 @@ const pageIds = b.pages;
 
     {b.chapters.map((c) => (
       <section class="c-ch">
-        <header class="c-ch-head" data-reveal>
-          <h2 class="c-ch-title disp">{c.title}</h2>
-          <p>{c.text}</p>
+        <header class="c-ch-head">
+          <h2 class="c-ch-title disp" data-split>{c.title}</h2>
+          <p data-reveal>{c.text}</p>
         </header>
         {c.rows.map((row, ri) => (
           <div class={`c-row c-row-${row.length} ${row.length === 1 && ri === 0 ? 'is-full' : ''}`}>
@@ -90,7 +90,7 @@ const pageIds = b.pages;
 
     <a class="c-next" href={brandUrl(next)} data-wipe-color={next.bg} style={`--nbg:${next.bg};--nink:${next.ink}`} data-nav-ink={next.ink} data-nav-bg={next.bg} data-cursor="Next">
       <span class="label">Next</span>
-      <span class="c-next-name disp">{next.name}</span>
+      <span class="c-next-name disp" data-split>{next.name}</span>
       <span class="c-next-img"><img src={small(full(next, next.cover))} alt="" loading="lazy" /></span>
     </a>
   </main>

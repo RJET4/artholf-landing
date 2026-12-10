@@ -39,6 +39,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       try {
         var w = sessionStorage.getItem('wipe');
         if (w) { document.documentElement.classList.add('wipe-in'); document.documentElement.style.setProperty('--wipe', w); }
+        // Arriving through a page morph: the cover is already in place, so it skips its own entrance.
+        if (sessionStorage.getItem('vt')) { document.documentElement.classList.add('vt-in'); sessionStorage.removeItem('vt'); }
       } catch (e) {}
     </script>
   </head>
@@ -49,9 +51,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <header class="bnav">
       <a class="bnav-logo" href="/branding" data-wipe-color="#070707" aria-label="Artholf Studios, brand identity"></a>
       {back
-        ? <a class="bnav-mid" href="/branding#work" data-wipe-color="#070707">← All brands</a>
+        ? <a class="bnav-mid" href="/branding#work" data-wipe-color="#070707"><span data-roll>← All brands</span></a>
         : <span class="bnav-mid" aria-hidden="true"></span>}
-      <a class="bnav-cta" href={copy.calendlyUrl} target="_blank" rel="noopener" data-cursor="Book">Book a call</a>
+      <a class="bnav-cta" href={copy.calendlyUrl} target="_blank" rel="noopener"><span data-roll>Book a call</span></a>
     </header>
 
     <slot />
@@ -60,9 +62,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       <div class="bfoot-row">
         <span class="bfoot-logo" role="img" aria-label="Artholf Studios"></span>
         <div class="bfoot-links">
-          <a href={copy.calendlyUrl} target="_blank" rel="noopener">Book a 30-min call</a>
-          <a href={`mailto:${copy.email}`}>{copy.email}</a>
-          <a href="/">CGI, films and websites →</a>
+          <a href={copy.calendlyUrl} target="_blank" rel="noopener"><span data-roll>Book a 30-min call</span></a>
+          <a href={`mailto:${copy.email}`}><span data-roll>{copy.email}</span></a>
+          <a href="/"><span data-roll>CGI, films and websites →</span></a>
         </div>
       </div>
       <div class="bfoot-base">
